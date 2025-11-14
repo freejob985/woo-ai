@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 
+
 class AIWPG_Products_Controller {
     
     /**
@@ -54,6 +55,7 @@ class AIWPG_Products_Controller {
         add_action('wp_ajax_aiwpg_get_product', array($this, 'get_product'));
         add_action('wp_ajax_aiwpg_update_product', array($this, 'update_product'));
         add_action('wp_ajax_aiwpg_delete_product', array($this, 'delete_product'));
+        add_action('wp_ajax_aiwpg_get_statistics', array($this, 'get_statistics'));
     }
     
     /**
@@ -349,5 +351,63 @@ class AIWPG_Products_Controller {
         }
         
         wp_send_json_success(array('message' => __('Product deleted successfully', 'ai-woo-product-generator')));
+    }
+    
+    /**
+     * Get statistics for dashboard
+     */
+    public function get_statistics() {
+        check_ajax_referer('aiwpg_nonce', 'nonce');
+        
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(array('message' => __('Permission denied', 'ai-woo-product-generator')));
+        }
+        
+        global $wpdb;
+        
+        // Total products count
+        $total_products = wp_count_posts('product');
+        $total = $total_products->publish + $total_products->draft + $total_products->pending + $total_products->private;
+        
+        // Published products
+        $published = $total_products->publish;
+        
+        // Draft products
+        $drafts = $total_products->draft + $total_products->pending;
+        
+        // Calculate stock value
+        $stock_value = 0;
+        $products_query = new WP_Query(array(
+            'post_type' => 'product',
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+        ));
+        
+        if ($products_query->have_posts()) {
+            foreach ($products_query->posts as $product_id) {
+                $product = wc_get_product($product_id);
+                if ($product) {
+                    $price = $product->get_price();
+                    $stock = $product->get_stock_quantity();
+                    if ($price && $stock) {
+                        $stock_value += floatval($price) * intval($stock);
+                    }
+                }
+            }
+        }
+        
+        wp_reset_postdata();
+        
+        // Format stock value
+        $formatted_stock_value = wc_price($stock_value);
+        
+        wp_send_json_success(array(
+            'total' => $total,
+            'published' => $published,
+            'drafts' => $drafts,
+            'stock_value' => $stock_value,
+            'stock_value_formatted' => $formatted_stock_value,
+        ));
     }
 }

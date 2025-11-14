@@ -552,11 +552,13 @@
             return; // Not on products list page
         }
         
+        loadStatistics();
         loadProducts();
         
         // Refresh button
         $('#refresh-products').on('click', function() {
             currentPage = 1;
+            loadStatistics();
             loadProducts();
         });
         
@@ -587,6 +589,65 @@
                 $('#autocomplete-results').hide();
             }
         });
+    }
+    
+    /**
+     * Load statistics for dashboard
+     */
+    function loadStatistics() {
+        // Show loading spinners
+        $('#stat-total-value, #stat-published-value, #stat-draft-value, #stat-value-value').html(
+            '<span class="spinner is-active" style="float: none; margin: 0;"></span>'
+        );
+        
+        $.ajax({
+            url: aiwpgData.ajaxUrl,
+            type: 'POST',
+            data: {
+                action: 'aiwpg_get_statistics',
+                nonce: aiwpgData.nonce
+            },
+            success: function(response) {
+                if (response.success) {
+                    const stats = response.data;
+                    
+                    // Update values with animation
+                    animateValue('stat-total-value', 0, stats.total, 800);
+                    animateValue('stat-published-value', 0, stats.published, 900);
+                    animateValue('stat-draft-value', 0, stats.drafts, 1000);
+                    
+                    // Stock value (formatted)
+                    setTimeout(function() {
+                        $('#stat-value-value').html(stats.stock_value_formatted);
+                    }, 1100);
+                } else {
+                    $('#stat-total-value, #stat-published-value, #stat-draft-value, #stat-value-value').html('--');
+                }
+            },
+            error: function() {
+                $('#stat-total-value, #stat-published-value, #stat-draft-value, #stat-value-value').html('--');
+            }
+        });
+    }
+    
+    /**
+     * Animate number counting
+     */
+    function animateValue(elementId, start, end, duration) {
+        const element = $('#' + elementId);
+        const range = end - start;
+        const increment = end > start ? 1 : -1;
+        const stepTime = Math.abs(Math.floor(duration / range));
+        let current = start;
+        
+        const timer = setInterval(function() {
+            current += increment;
+            element.html(current.toLocaleString());
+            
+            if (current === end) {
+                clearInterval(timer);
+            }
+        }, stepTime);
     }
 
     /**
@@ -631,23 +692,33 @@
         let html = '';
         
         products.forEach(product => {
-            const imageUrl = product.image_url || 'https://via.placeholder.com/300x300?text=No+Image';
+            const imageUrl = product.image_url || '';
             const price = product.price ? '$' + parseFloat(product.price).toFixed(2) : 'N/A';
             const stockStatus = product.stock_status === 'instock' ? 'In Stock' : 'Out of Stock';
             const stockClass = product.stock_status === 'instock' ? 'in-stock' : 'out-of-stock';
             
+            // Image or placeholder
+            let imageHtml = '';
+            if (imageUrl) {
+                imageHtml = `<img src="${imageUrl}" alt="${escapeHtml(product.title)}">`;
+            } else {
+                imageHtml = `<div class="card-image-placeholder"><span class="dashicons dashicons-products"></span></div>`;
+            }
+            
             html += `
                 <div class="product-card" data-product-id="${product.id}">
                     <div class="card-header">
-                        <img src="${imageUrl}" alt="${escapeHtml(product.title)}">
-                        <h3>${escapeHtml(product.title)}</h3>
+                        ${imageHtml}
+                        <div class="card-title-wrapper">
+                            <h3>${escapeHtml(product.title)}</h3>
+                        </div>
                     </div>
                     <div class="card-body">
                         <div class="product-price">${price}</div>
                         <div class="product-stock ${stockClass}">${stockStatus}</div>
-                        <div class="product-quantity">Qty: ${product.stock_quantity || 0}</div>
-                        <div class="product-category">${(product.categories || []).join(', ')}</div>
-                        <div class="product-description">${escapeHtml((product.short_description || '').substring(0, 80))}...</div>
+                        <div class="product-quantity">Stock: ${product.stock_quantity || 0}</div>
+                        ${product.categories && product.categories.length > 0 ? `<div class="product-category">${product.categories.join(', ')}</div>` : ''}
+                        ${product.short_description ? `<div class="product-description">${escapeHtml(product.short_description.substring(0, 100))}...</div>` : ''}
                     </div>
                     <div class="card-footer">
                         <button class="button button-secondary view-product" data-id="${product.id}">

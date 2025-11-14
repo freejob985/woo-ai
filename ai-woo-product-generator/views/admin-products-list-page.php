@@ -12,6 +12,65 @@ if (!defined('ABSPATH')) {
 <div class="wrap aiwpg-wrap">
     <h1><?php _e('WooCommerce Products', 'ai-woo-product-generator'); ?></h1>
     
+    <!-- Statistics Dashboard -->
+    <div class="aiwpg-stats-dashboard" id="stats-dashboard">
+        <div class="stat-card stat-total">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-label"><?php _e('Total Products', 'ai-woo-product-generator'); ?></div>
+                    <div class="stat-value" id="stat-total-value">
+                        <span class="spinner is-active" style="float: none; margin: 0;"></span>
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <span class="dashicons dashicons-products"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-published">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-label"><?php _e('Published', 'ai-woo-product-generator'); ?></div>
+                    <div class="stat-value" id="stat-published-value">
+                        <span class="spinner is-active" style="float: none; margin: 0;"></span>
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <span class="dashicons dashicons-yes-alt"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-draft">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-label"><?php _e('Drafts', 'ai-woo-product-generator'); ?></div>
+                    <div class="stat-value" id="stat-draft-value">
+                        <span class="spinner is-active" style="float: none; margin: 0;"></span>
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <span class="dashicons dashicons-edit"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card stat-value">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-label"><?php _e('Stock Value', 'ai-woo-product-generator'); ?></div>
+                    <div class="stat-value" id="stat-value-value">
+                        <span class="spinner is-active" style="float: none; margin: 0;"></span>
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <span class="dashicons dashicons-money-alt"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <!-- Search Bar -->
     <div class="aiwpg-search-bar">
         <div class="search-wrapper">
