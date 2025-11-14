@@ -69,6 +69,20 @@ if (!defined('ABSPATH')) {
                 </div>
             </div>
         </div>
+        
+        <div class="stat-card stat-out-of-stock">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-label"><?php _e('Out of Stock', 'ai-woo-product-generator'); ?></div>
+                    <div class="stat-value" id="stat-out-of-stock-value">
+                        <span class="spinner is-active" style="float: none; margin: 0;"></span>
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <span class="dashicons dashicons-dismiss"></span>
+                </div>
+            </div>
+        </div>
     </div>
     
     <!-- Search Bar -->

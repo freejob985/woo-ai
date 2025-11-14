@@ -397,6 +397,22 @@ class AIWPG_Products_Controller {
             }
         }
         
+        // Calculate out of stock products
+        $out_of_stock_query = new WP_Query(array(
+            'post_type' => 'product',
+            'post_status' => 'publish',
+            'meta_query' => array(
+                array(
+                    'key' => '_stock_status',
+                    'value' => 'outofstock',
+                    'compare' => '=',
+                ),
+            ),
+            'fields' => 'ids',
+        ));
+        
+        $out_of_stock = $out_of_stock_query->found_posts;
+        
         wp_reset_postdata();
         
         // Format stock value
@@ -408,6 +424,7 @@ class AIWPG_Products_Controller {
             'drafts' => $drafts,
             'stock_value' => $stock_value,
             'stock_value_formatted' => $formatted_stock_value,
+            'out_of_stock' => $out_of_stock,
         ));
     }
 }

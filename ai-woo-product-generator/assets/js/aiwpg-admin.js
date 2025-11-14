@@ -619,6 +619,7 @@
                     // Stock value (formatted)
                     setTimeout(function() {
                         $('#stat-value-value').html(stats.stock_value_formatted);
+                        $('#stat-out-of-stock-value').html(stats.out_of_stock);
                     }, 1100);
                 } else {
                     $('#stat-total-value, #stat-published-value, #stat-draft-value, #stat-value-value').html('--');
@@ -702,7 +703,7 @@
             if (imageUrl) {
                 imageHtml = `<img src="${imageUrl}" alt="${escapeHtml(product.title)}">`;
             } else {
-                imageHtml = `<div class="card-image-placeholder"><span class="dashicons dashicons-products"></span></div>`;
+                imageHtml = `<img src="https://placehold.co/300x300/333/FFFFFF?text=No+Image" alt="${escapeHtml(product.title)}">`;
             }
             
             html += `
@@ -748,12 +749,8 @@
      * Display pagination
      */
     function displayPagination(totalPages, currentPageNum) {
-        if (totalPages <= 1) {
-            $('#products-pagination').html('');
-            return;
-        }
-        
-        let html = '<div class="pagination-wrapper">';
+        let html = '<div class="pagination-info">Page ' + currentPageNum + ' of ' + totalPages + '</div>';
+        html += '<div class="pagination-wrapper">';
         
         // Previous button
         if (currentPageNum > 1) {
@@ -820,7 +817,7 @@
         let html = '';
         
         products.forEach(product => {
-            const imageUrl = product.image_url || 'https://via.placeholder.com/50x50?text=No+Image';
+            const imageUrl = product.image_url || 'https://placehold.co/300x300/333/FFFFFF?text=No+Image';
             const price = product.price ? '$' + parseFloat(product.price).toFixed(2) : 'N/A';
             
             html += `
@@ -872,7 +869,7 @@
             success: function(response) {
                 if (response.success) {
                     const product = response.data.product;
-                    const imageUrl = product.image_url || 'https://via.placeholder.com/400x400?text=No+Image';
+                    const imageUrl = product.image_url || 'https://placehold.co/300x300/333/FFFFFF?text=No+Image';
                     const price = product.price ? '$' + parseFloat(product.price).toFixed(2) : 'N/A';
                     
                     const html = `
